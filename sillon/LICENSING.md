@@ -1,0 +1,77 @@
+# Sillon licensing
+
+**Sillon** is free software under the GNU General Public License, version 3 only (`GPL-3.0-only`, full text in
+`LICENSE`); the files taken from fm1-base keep their Mozilla Public License 2.0 (below). If you distribute Sillon, or
+firmware derived from it, you must give your recipients its complete corresponding source under the same licence.
+
+## Lineage (please keep this credit when you fork)
+
+Sillon is a firmware for the M-VAVE FM-1 built on a long chain of community work:
+
+1. **[Felucca](https://github.com/hugelton/Felucca) / [felucca-bsp](https://github.com/hugelton/felucca-bsp)** by Leo
+   Kuroshita (Hügelton Instruments) and Charles Vestal: the hardware layer, USB, update loader, storage, installer and
+   the reference sound-engine architecture.
+2. **[X0X](https://github.com/charlesvestal/fm1-x0x) / [FoMni](https://github.com/charlesvestal/fm1-fomni)** by Charles
+   Vestal: the platform reshaped for one instrument, the host simulator and the browser emulator. Niagara Drift started
+   from FoMni's code.
+3. **[Niagara Drift](https://github.com/evanyerburgh/niagara-drift)** by Evan Yerburgh: the direct base of Sillon
+   (dual drones, effects, scenes, UI, build system). Sillon keeps its GPL-3.0-only licence and its provenance.
+4. **Sillon** by `gtredlink` *(vibecoded with Gemini Neon)*: the Harmonic Brain, 72 Worlds, 24 Motif/Bass/Analog 3 voices, 13 drum kits, dedicated Bass Line & ChoralRoot-Union lock, Master Bus Live FX, Euclidean and Groove sequencer, Evolve, 5-stem layer mixer (`+BASS`), resource page, bilingual help and the Sillon look.
+
+Other work used along the chain (MONK-1/Velo pressure, ChoralRoot delay/reverb, Mutable Instruments Plaits/Rings,
+fm1-base restore/reader, Melodee's CPU1 bring-up, JamesOS optimisations) is credited file by file below and in the
+README. The rows below keep the upstream wording where the file is unchanged; Sillon's own files are marked
+`SPDX-License-Identifier: GPL-3.0-only` in their header.
+
+## Where the code comes from
+
+| What | Origin | Licence |
+| --- | --- | --- |
+| Platform: `firmware/hal/`, `firmware/loader/`, `firmware/src/{libc,lcd,gfx,usb,storage,ota,midi_uart}.c`, `tools/` (build, package, install, rescue), `web/fm1*.js` | [Felucca](https://github.com/hugelton/Felucca), Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments, as changed for [X0X](https://github.com/charlesvestal/fm1-x0x), FoMni and Niagara Drift | GPL-3.0-only |
+| `firmware/src/app/{panel,plat_fm1,main_fm1}.c`, `host/omni_host.c`, `web/emu/` | adapted from X0X (itself from Felucca's `panel.c`, `main.c`, `audio.c`) | GPL-3.0-only |
+| Key pressure: `firmware/src/app/sense.c`, `tests/host/sense_test.c`, the analog row sampling and LED glow in `firmware/hal/fm1_input.h` and `fm1_adc.h`, the pressure tracking in `firmware/src/app/plat_fm1.c` | [MONK-1](https://github.com/charlesvestal/fm1-monk) by Charles Vestal (commit 7937106), from [Velo](https://github.com/charlesvestal/fm1-velocity)'s sensing | GPL-3.0-only |
+| The delay's and reverb's design: `firmware/src/dsp/drone_fx.c` (the stereo delay's types and its wow, after the Moog Matriarch's; the eight-line feedback delay network with its Hadamard mix, diffusers, half-rate half-band filters and their coefficients, line lengths and Inf), written anew in float | [ChoralRoot](https://github.com/Quixotic7/ChoralRootFM1) by Quixotic7 (`firmware/src/cr_fx.c`, `docs/FX.md`; commit 9fc83fa) | GPL-3.0-only |
+| The strings: `firmware/src/dsp/drone_strings.c` (Rings' sympathetic-string model: the string and its damping, the chord's notes, the note filter, the excitation filter and limiter of Part, stmlib's filters and delay-line reads, the svf_shift table), ported to C | [Rings](https://github.com/pichenettes/eurorack) by Emilie Gillet, Mutable Instruments (`rings/dsp/string.cc`, `part.cc`, `note_filter.h`, `resources.cc`, commit f4cfa76; [stmlib](https://github.com/pichenettes/stmlib) d18def8) | MIT (`LICENSES/MIT-Mutable-Instruments.txt`; MIT joins a GPL work) |
+| The drones' engines: `firmware/third_party/mutable/` (Plaits' Additive, String machine, Virtual analog, Swarm, Wavetable and Grain (formant) engines, its Filtered and Particle noise, with what they use, and stmlib), Mutable Instruments' own C++, each file with its header; changed for the FM-1: `plaits/dsp/dsp.h` (44.1 kHz, the pitch as asked), `plaits/dsp/fx/ensemble.h` (16-bit lines), `plaits/dsp/engine/additive_engine.cc`, `noise_engine.cc`, `virtual_analog_engine.cc`, `swarm_engine.h`, `grain_engine.cc` and the ensemble's right channel (their unheard aux outputs skipped, `PLAITS_NO_AUX`), `plaits/dsp/engine2/string_machine_engine.{h,cc}` (the chord's notes moved to the Tuning, `PLAITS_TUNED`; its Render `IN_RAM`), `stmlib/stmlib.h` (`IN_RAM` puts code in the FM-1's RAM code, `.app_ram`, flattened); `firmware/third_party/compat/` and `firmware/src/dsp/drone_plaits.{c,cc,h}` (the job on the second core, the crossfades, the engines sharing one area) are Niagara Drift's | [Plaits](https://github.com/pichenettes/eurorack) by Emilie Gillet, Mutable Instruments (`plaits/`, commit f4cfa76; [stmlib](https://github.com/pichenettes/stmlib) d18def8) | MIT (`LICENSES/MIT-Mutable-Instruments.txt`; MIT joins a GPL work) |
+| Speed-ups in the Plaits engines, the same samples: the Wavetable's wave read (`ReadWave`'s doubled integer coefficients), the String machine ensemble's LFO held while its sine cells hold, Additive's targets kept while its settings hold, the Formant engine's grainlets sharing their carrier (`GrainletOscillator::RenderPair`) | after [JamesOS](https://github.com/aarongrando/JamesOS) by aarongrando (commit 0ecbf56), rewritten for Niagara Drift's copies of the files | GPL-3.0-only |
+| The safe restore's flash core: `firmware/src/restore_core.c` (staging each object without its header, the journal record, the commit and its finish at power-on), unchanged; the restore around it (`main_fm1.c`, the question in `ui.c`, the installers) is Niagara Drift's | [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (`device/backup.c`, commit d8ff8f4) | MPL-2.0 (`LICENSES/MPL-2.0.txt`; the file keeps its header; MPL-2.0 joins a GPL work, §3.3, the file not marked otherwise) |
+| The second core: `firmware/hal/fm1_cpu1.h` (the start that works on the device, CPU1's guards and RAM loop, the job with its check word, its retirement and the bar, the fault path), `fm1_cpu1.S` (its entry and stacks), `fm1_cpu1_stop.h` (holding it safely), `fm1_cpu1_idle.h`; in `fm1_irq.h` the fault hook and the cores' debug bits, in `fm1_vec.S` the resume after a fault of CPU1's, in `fm1_sys.h` VDC14 and SYSVDD raised to M-VAVE's levels and CPU1 held on every reset | [felucca-bsp](https://github.com/hugelton/felucca-bsp) by Charles Vestal (`fm1_cpu1*`, `fm1_irq.h`, `fm1_sys.h`, as read 2026-10-28), with Kerem Kilic's [Melodee](https://github.com/keremimo/melodee) (Ellic Studio; `fm1_multicore.h`, `audio_worker.h`, `fm1_core1_bar.h`, `fm1_core1_stop.h`, its CPU1 entry), under MPL-2.0 by agreement ([hugelton/felucca-bsp#5](https://github.com/hugelton/felucca-bsp/issues/5)), and Leo Kuroshita's first start from the SDK | MPL-2.0 (`LICENSES/MPL-2.0.txt`; each file keeps its header, ours marked GPL-3.0-only; MPL-2.0 joins a GPL work, §3.3) |
+| The update's rule for another writer and its boot area (any well-made writer; a boot area the FM-1 boots, so M-VAVE's V15 and V16 go back over each other's bootloader): `ota_boot_valid()` and steps 2–3 of `ota_stage()` in `firmware/src/ota.c`, and their checks in `tests/ota_test.c` | [felucca-bsp](https://github.com/hugelton/felucca-bsp) by Charles Vestal (`chip/ota.c`, commit afd83ed; the test after [fm1-base](https://github.com/charlesvestal/fm1-base)'s) | MPL-2.0 (`LICENSES/MPL-2.0.txt`; MPL-2.0 joins a GPL work, §3.3, the files not marked otherwise) |
+| The panel scan's rate: `FM1_INPUT_HZ` and the times kept in frames (`FM1_TICK_US` .. `FM1__MAX`, the debounce, the knobs' rest, the LED levels' phases) in `firmware/hal/fm1_input.h`, the period in `fm1_timer.h`, USB's divider in `main_fm1.c` | [felucca-bsp](https://github.com/hugelton/felucca-bsp) by Charles Vestal (`boards/fm1/fm1_input.h`, `chip/fm1_timer.h`, commit e36cb7c), applied to our scan | MPL-2.0 for the lines taken (`LICENSES/MPL-2.0.txt`; marked in the file; MPL-2.0 joins a GPL work, §3.3) |
+| The screen reader's firmware side: `firmware/src/announce.c`, `tools/gen_words.py`, unchanged; what the screen says (`ui.c`, the words in `firmware/words.tsv`) is Niagara Drift's, its hookup after FoMni's | [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (`device/announce.c`, `tools/gen_words.py`, commit b0976f2), copied by [fm1-reader](https://github.com/charlesvestal/fm1-reader)'s `tools/sync_announce.sh` | MPL-2.0 (`LICENSES/MPL-2.0.txt`; MPL-2.0 joins a GPL work, §3.3, the files not marked otherwise) |
+| The stacks' static worst: `tools/stack_depth.py` and `tools/stack_ir.py`, unchanged; how the build runs them and sizes the stacks (`stack_check` and `memory_regions` in `tools/build.py`, the bands in `firmware/app.ld`) after fm1-base's `tools/build.py` | [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (the tools by Henri David, commit ee3595d) | MPL-2.0 (`LICENSES/MPL-2.0.txt`; the files keep their headers; MPL-2.0 joins a GPL work, §3.3) |
+| The idea of a browser emulator for FM-1 firmware (`web/emu/`) | [Groove OS](https://www.groove-os.com/) by Peter Gombos, whose site runs its firmware in the browser; no code from it | credit only |
+| The local WebAssembly FM-1 hardware simulator (`web-sim/`: `fm1_web.wasm`, `smk37/fm1_web.wasm`, `index.html`, `main.js`, `fwsc.js`, `jit.js`, `persistence.js`, `worklet.js`, `style.css`, `og.png`, `fm1-emu-report.pdf`) | [fm1-emu](https://github.com/joakimeriksson/fm1-emu) by Joakim Eriksson, Copyright (c) 2026 Joakim Eriksson | MIT (`LICENSES/MIT-fm1-emu.txt` and `web-sim/LICENSE`; MIT joins a GPL work) |
+| The Arp Detail workflow (gate, ratchet, accent, chord voicing) and the idea of an arpeggiator that behaves like a small sequencer | [Clipper](https://github.com/isod89/clipper-fm1) / SLOOP by isod89; ideas only, no code | credit only |
+| Timed autonomous musical evolution (`Evolve` 10 s–10 min) | [Aisling](https://github.com/stephencummins/fm1-aisling) by Stephen Cummins; ideas only, no code | credit only |
+| 1-press live layer mutes, expressive per-track groove controls, and momentary punch-in performance FX (`FX 3/3 › Live FX`) | [JIANT FM](https://github.com/juanjiant-bit/JIANT) by juanjiant-bit (and Roland SP-404 performance workflow); ideas only, no code | credit only |
+| Conceptual inspiration for Bass-Union / chord-locked bass & melodic harmony cohesion (`ChoralRoot-Union`) | [ChoralRoot](https://github.com/Quixotic7/ChoralRootFM1) by Quixotic7; ideas only for the bass/lead lock (delay & reverb design credited above) | credit only |
+| Conceptual control-map layout of the inherited dual-drone pages | Stylophone CPM DS-2 (inherited from Niagara Drift); concept only, no code | credit only |
+| NOINIT's spare room: the `.spare` section in `firmware/app.ld`, its zeroing in `main_fm1.c`, `OM_SPARE` in `firmware/src/app/plat.h` (the saved banks' copies moved into it) | [fm1-base](https://github.com/charlesvestal/fm1-base) by Charles Vestal (`PLAT_SPARE`, commit 3039770) | MPL-2.0 for the lines taken (`LICENSES/MPL-2.0.txt`; MPL-2.0 joins a GPL work, §3.3) |
+| Everything else in `firmware/src/{app,dsp}`, `tests/`, unless its header says otherwise | [FoMni](https://github.com/charlesvestal/fm1-fomni) by Charles Vestal, through Niagara Drift | GPL-3.0-only |
+| New files added by Niagara Drift (marked in their headers) | Niagara Drift by Evan Yerburgh | GPL-3.0-only |
+| Sillon's own engine/UI pages (`sillon.{c,h}`, `tests/host/sillon_test.c`, `run-sim.sh`, the Layers+Bass, Bass Line, Live FX, Evolve, Arp Detail and Resources pages, the Sillon manuals and tests) | Sillon by `gtredlink` *(vibecoded with Gemini Neon)* | GPL-3.0-only |
+
+## Third-party material
+
+| What | Licence | Where |
+| --- | --- | --- |
+| Barlow Semi Condensed (The Barlow Project Authors), the UI face | SIL OFL 1.1 | `assets/fonts/BarlowSemiCondensed-*.ttf`, `assets/fonts/Barlow-OFL.txt` |
+| Inter Tight (The Inter Project Authors), IBM Plex Mono (IBM Corp., Reserved Font Name "Plex") and Barlow Semi Condensed, the emulator page's faces, as served by Google Fonts (latin subset, unmodified) | SIL OFL 1.1 | `web/emu/fonts/*.woff2`, with `InterTight-OFL.txt`, `IBMPlexMono-OFL.txt`, `Barlow-OFL.txt` beside them |
+| [Phosphor Icons](https://github.com/phosphor-icons/core) 2.1.1, light weight (Phosphor Icons), 18 icons on the site's pages, unmodified | MIT | `web/manual/icons/*.svg`, with `LICENSE` beside them |
+| JieLi AC79 SDK: `uboot.boot`, `cfg_tool.bin`, `eq_cfg_hw.bin` are read from your SDK checkout at build time and placed in the package; no SDK files are in this tree | Apache-2.0 | <https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK> |
+
+## Trademarks & Musical References
+
+Omnichord is a trademark of Suzuki Musical Instrument Corporation, named here only because FoMni,
+whose code is still in this tree, was inspired by it. "Felucca" and "Hügelton Instruments" are names of Hügelton Instruments.
+"M-VAVE", "FM-1", "SMK-37", "Moog", "Minimoog", "Matriarch", "Roland", "TR-808", "TR-909", "TB-303", "SP-404",
+"Yamaha", "DX7", "CS-80", "Wurlitzer", "Stylophone", "Mutable Instruments", and any artists, composers, studios, or
+works mentioned in documentation or preset descriptions are trademarks or intellectual property of their respective
+owners and are referenced solely to describe musical genres and synthesis timbres. Sillon contains **zero** third-party
+audio samples, ROMs, or copyrighted melodies — all sound is generated via 100% real-time procedural synthesis.
+Sillon is independent community firmware; it is not affiliated with, endorsed by, or supported by any of them.
+
+## Radio
+
+Sillon never enables the Bluetooth / Wi-Fi radio of the hardware.

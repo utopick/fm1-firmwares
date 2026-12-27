@@ -32,9 +32,52 @@ Source: <https://github.com/keremimo/melodee> (Kerem Kilic, Ellic Studio, a Felu
 
 - `firmware/src/usb.c`: the playback endpoint setup and receive-buffer release follow `firmware/src/usb_audio.c` at full commit `165d177a425944f3d30b0b669255a6ed0050c3a5`. The feedback endpoint layout follows `usb_audio_desc.h`. Matryoshka keeps its capture endpoint and uses its own smaller playback ring and interrupt hand-off. The copied hardware sequence keeps Kerem Kilic’s notice.
 
+## Bluetooth radio start-up values (Apache-2.0)
+
+`firmware/hal/ble_rf_tables_v15.h` is w0ts/optimist's file of the same name, unchanged, from <https://github.com/w0ts/optimist> at commit `ef0504aa` ([D-1372](docs/ledger/link-and-midi.md#D-1372)). It holds the radio's start-up program, which Optimist's `tools/ble_rf_capture.py` recorded from M-VAVE's stock firmware V15 (below) running in an emulator: the register writes of JieLi's radio start-up, which JieLi publishes under Apache-2.0 in its AC79 SDK. Its header keeps the Apache-2.0 notice, both copyright lines and Optimist's statement of what it changed (Apache-2.0 section 4(b)). The firmware does not compile it: `web/scripts/radio-section.ts` puts its tables into the factory region image as the radio section ([D-1374](docs/ledger/link-and-midi.md#D-1374), [D-1388](docs/ledger/link-and-midi.md#D-1388)). The licence text is `LICENSES/Apache-2.0.txt`.
+
+## Bluetooth MIDI stack and radio driver (GPL-3.0-only)
+
+Source: <https://github.com/w0ts/optimist> (w0ts), GPL-3.0-only, at commit `ef0504aa` ([D-1372](docs/ledger/link-and-midi.md#D-1372), [D-1377](docs/ledger/link-and-midi.md#D-1377)). The whole stack in `firmware/src/ble/` (link layer, L2CAP, ATT, the security manager that refuses pairing, BLE-MIDI) and the radio driver `firmware/src/ble/ble_hw_wl82.c` are Optimist's files of the same names (`firmware/src/midi_ble.c` sets the options before it includes them: the central role at its minimal level, no pairing, no diagnostics log). Matryoshka changed two things, each marked in its file: where the stack's state lives (`ble_cfg.h`, "Matryoshka (#594)", [D-1375](docs/ledger/link-and-midi.md#D-1375)), and the radio's start-up program, which `fm1_ble_rf.h` runs from the factory region's radio section (above) in place of the compiled tables. The central role's files (`ble_central.c`, `ble_gattc.c`, `ble_scan.c`, `ble_ll_central.c`, `ble_hw_wl82_central.c`, for FM-1 LINK, [D-1396](docs/ledger/link-and-midi.md#D-1396)) are Melodee's (keremimo/melodee `165d177`, GPL-3.0-only), which keep Optimist's code from `498a3ae` with Kerem Kilic's notice where Melodee changed it; Matryoshka put their state in the pool and dropped Melodee's quiet-when-idle advertising and its accept-any-packet link keeping, each marked "Matryoshka" in its file. `firmware/hal/fm1_ble.h` and `firmware/hal/fm1_ble_rf.h` are Optimist's as Melodee (keremimo/melodee `165d177`, GPL-3.0-only) carries them, with Kerem Kilic's notice for the hooks of the measured calibration. `firmware/src/midi_ble.c` and `firmware/src/ble_link.h` are Matryoshka's own, the first after Optimist's `io/midi/midi_ble.c`.
+
+## MIDI clock follower (GPL-3.0-only)
+
+Source: <https://github.com/w0ts/optimist> (w0ts), GPL-3.0-only, at commit `1ef9080` ([D-1397](docs/ledger/link-and-midi.md#D-1397), issue #1776). `firmware/src/clock_follow.h` is the tracking filter of Optimist's `firmware/src/io/midi/clock_sync.c`, whose tempo filter Optimist credits to SLOOP (isod89/sloop-fm1) and whose clock input to Melodee (Kerem Kilic, keremimo/melodee). `firmware/src/midi_ble_time.h` is `ble_in_time` of Optimist's `firmware/src/io/midi/midi_ble.c`. Both keep Optimist's SPDX line, and the notice at the top of each lists what Matryoshka changed. The scenarios of `firmware/test/clock_in_test.c`'s jitter suite follow Optimist's `tests/clock_sync_test.c`.
+
+## Bluetooth radio calibration (Apache-2.0)
+
+`firmware/hal/fm1_rf_cal.h` is Melodee's file of the same name, from <https://github.com/keremimo/melodee> at commit `165d177`, unchanged except for one added paragraph that says so ([D-1387](docs/ledger/link-and-midi.md#D-1387)). Charles Vestal wrote it in C from the radio calibration in JieLi's AC79 SDK (`wl_rf_common.a`), which JieLi publishes under Apache-2.0. Its header keeps the Apache-2.0 notice, both copyright lines (Zhuhai Jieli Technology Co., Ltd. and Charles Vestal) and the statement of what was changed (Apache-2.0 section 4(b)). It is compiled into the firmware, so a release ships `LICENSES/Apache-2.0.txt`, which it already does for the JieLi SDK files (below).
+
+## FM-1 Big Screen's screen mirror (MIT)
+
+Source: <https://github.com/pfkellogg/fm1_open/tree/screen-out/screen_mirror> (Patrick F. Kellogg) at commit `ba7f7c5`. MIT (`LICENSES/MIT-screen-mirror.txt`).
+
+- `firmware/src/screen_mirror.c`, `firmware/src/screen_mirror.h`: unchanged, with their SPDX headers. `firmware/src/fm1live.c` includes them and gives the queue `bank_buf`'s memory ([D-1379](docs/ledger/link-and-midi.md#D-1379)).
+- `firmware/test/screen_mirror_upstream_test.c`: the folder's `test.c`, unchanged; `tools/fm1live_test.sh` runs it.
+
+The message formats are Big Screen's (`BIG_SCREEN.md`, MIT). The FM-1 Big Screen app (pfkellogg/fm1-mirror) is GPL-3.0; none of it is shipped here.
+
+## PANEL OUT (MIT code, CC0 protocol)
+
+Source: <https://github.com/PolarPatch/Arctic-scream-FM-1> (PolarPatch) at commit `570eb73`. `firmware/src/panel_out.c` is MIT on its own (`LICENSES/MIT-panel-out.txt`), unchanged, with its SPDX header; the protocol (`docs/PANEL_OUT.md` there) is CC0. The rest of Arctic Scream is GPL-3.0; none of it is shipped here. `firmware/test/fm1live_test.c` repeats the checks of its `tests/panel_out_test.py` ([D-1380](docs/ledger/link-and-midi.md#D-1380)).
+
+## Screen reader: fm1-base's announce.c and gen_words.py (MPL-2.0)
+
+Source: <https://github.com/charlesvestal/fm1-base> (Charles Vestal) at commit `12f0a0d`. MPL-2.0 (`LICENSES/MPL-2.0.txt`), file by file: these files stay MPL-2.0 inside the GPL-3.0-only firmware, and their source is the files themselves.
+
+- `firmware/src/announce.c`: `device/announce.c`, unchanged, with its SPDX header. `firmware/src/fm1live.c` includes it ([D-1381](docs/ledger/link-and-midi.md#D-1381)).
+- `tools/gen_words.py`: unchanged. It makes `web/public/words/<id>.json` and `firmware/src/ann_words.h` from `firmware/words.tsv` (ours, GPL-3.0-only).
+- `firmware/test/announce_test.c` and `tools/gen_words_test.py`: its `tests/announce_test.c` (only the include of `announce.c` points into `firmware/src`) and `tests/gen_words_test.py` (unchanged); `tools/reader_test.sh` runs them.
+
+The protocol is fm1-reader's (<https://github.com/charlesvestal/fm1-reader>, `PROTOCOL.md`, MIT). Its page, which speaks what the FM-1 sends, is not shipped here; its `tools/audit.mjs` checks `firmware/words.tsv` and is not shipped either.
+
+## Bundled samples (CC0)
+
+`web/public/samples/grand-piano-c4.wav` is made from one note of the Versilian Community Sample Library (VCSL, <https://github.com/sgossner/VCSL>, Versilian Studios LLC), released under CC0 1.0 Universal (public domain). `web/public/samples/trumpet-bb3.wav` is made from one note of VS Chamber Orchestra: Community Edition (VSCO 2 CE, <https://github.com/sgossner/VSCO-2-CE>, Versilian Studios, recorded by Sam Gossner and Simon Dalzell), also CC0 1.0 Universal. `web/public/samples/guitar-c4.wav` is made from one note of FreePats' Spanish classical guitar (<https://github.com/freepats/spanish-classical-guitar>, recorded by roberto@zenvoid.org), also CC0 1.0 Universal. Their source files and processing are listed in `web/public/samples/README.md`.
+
 ## JieLi SDK files (Apache-2.0)
 
-Packages made by `tools/build.py` embed three files from the JieLi AC79 SDK (`uboot.boot`, `cfg_tool.bin`, `cfg/eq_cfg_hw.bin`), Apache-2.0. They are not in this repository as files, but the prebuilt package that the web app bundles (`web/public/firmware/matryoshka.fwsc`, made by `tools/build.py` and `npm run firmware`, published on Cloudflare Pages) contains them, so the licence texts (`LICENSE-GPL-3.0.txt`, `LICENSE-Apache-2.0.txt`) are published next to it and linked from the Flash tab. Ship `LICENSES/Apache-2.0.txt` with every package. Other than the ymfm notice described below, the remaining texts in `LICENSES/` belong to Felucca's own bundled material (fonts, DSP ports) and apply only to files not copied here; they are kept so any later copy stays correctly attributed, and releases do not ship them.
+Packages made by `tools/build.py` embed three files from the JieLi AC79 SDK (`uboot.boot`, `cfg_tool.bin`, `cfg/eq_cfg_hw.bin`), Apache-2.0. They are not in this repository as files, but the prebuilt package that the web app bundles (`web/public/firmware/matryoshka.fwsc`, made by `tools/build.py` and `npm run firmware`, published on Cloudflare Pages) contains them, so the licence texts (`LICENSE-GPL-3.0.txt`, `LICENSE-Apache-2.0.txt`) are published next to it and linked from the Flash tab. Ship `LICENSES/Apache-2.0.txt` with every package. Other than the ymfm and msfa notices described below, the remaining texts in `LICENSES/` belong to Felucca's own bundled material (fonts, DSP ports) and apply only to files not copied here; they are kept so any later copy stays correctly attributed, and releases do not ship them.
 
 **What a release ships** (`tools/build.py --release X.Y.Z`, the folder `release-X.Y.Z/`): the package, its sidecar and the app image, `SHA256SUMS`, `LICENSE` (GPL-3.0), this file, and in `LICENSES/` exactly the texts for what the package embeds: `Apache-2.0.txt` (the JieLi SDK files), `OFL-BarlowCondensed.txt` (the LCD font's bitmaps, below), and `BSD-3-Clause-ymfm.txt` (the rate-envelope clock, below).
 
@@ -93,3 +136,11 @@ Archived factory and XL patch data in `web/community/factory/`, catalogued by `w
 ## Rate-envelope clock (BSD-3-Clause)
 
 The standalone rate envelope in `web/src/rate-envelope.ts` and `firmware/src/rate_envelope.h` adapts the envelope clock and increment patterns from Aaron Giles’s [ymfm](https://github.com/aaronsgiles/ymfm/blob/81aec25ccbb98f4873a255f7551ac4dadac59b4a/src/ymfm_fm.ipp), Copyright (c) 2021, Aaron Giles, BSD-3-Clause. The complete notice is in `LICENSES/BSD-3-Clause-ymfm.txt` and is published with the editor as `web/public/LICENSE-ymfm.txt`. Firmware release packages carry it in `LICENSES/`. The FM chip emulator is not included.
+
+## DX7 voice: msfa (Apache-2.0)
+
+The DX7 module's voice (`firmware/src/dx7.h`, its TypeScript twin `web/src/dx7.ts`, `tools/gen_dx7_tables.py` and its output `firmware/src/dx7_tables.h`) is a port of msfa, the synthesis core of [Dexed](https://github.com/asb2m10/dexed) (`Source/msfa` at c314161a), Copyright 2012 Google Inc. and 2016-2025 Pascal Gauthier, Apache-2.0. Those files keep msfa's licence header, and every change is marked `FM-1:` in `dx7.h`. Only msfa is taken, not the rest of Dexed (GPL-3.0). The complete notice is in `LICENSES/Apache-2.0-msfa.txt`. The test `firmware/test/dx7_test.c` carries the DX7 OPS chip's algorithm table as Ken Shirriff read it from die photos ([part 4](https://www.righto.com/2021/12/yamaha-dx7-chip-reverse-engineering.html)), as facts for a check, not code.
+
+## Speech: published research (no code copied)
+
+The Speak module (`web/src/speak.ts`, `firmware/src/engine.c` `m_speak`) takes its phoneme targets and lengths from Dennis Klatt's published papers ("Software for a cascade/parallel formant synthesizer", J. Acoust. Soc. Am. 67, 1980; and his 1979 work on segment durations). Typing words (`web/src/speak-text.ts`) uses letter-to-sound rules after Elovitz, Johnson, McHugh and Shore, "Automatic translation of English text to phonetics by means of letter-to-sound rules", NRL Report 7948 (1976), a work of the US government. The handful of listed word spellings follow the CMU Pronouncing Dictionary's ARPAbet notation; the dictionary itself is not included.

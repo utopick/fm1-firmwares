@@ -1,0 +1,244 @@
+r10.groove
+Copyright (C) 2026 r10makesbeats
+
+r10.groove is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+License, version 3 only (LICENSE). The app's own files (app/, tests/, tools/, docs/, build.sh) carry
+"SPDX-License-Identifier: GPL-3.0-only".
+
+Vendored parts, each under its own licence (file by file):
+
+- fm1-base (fm1-base/, a git submodule pinned at faa386fd901d022e5fa3be01afd288ede59426e6),
+  https://github.com/charlesvestal/fm1-base, Mozilla Public License 2.0 (fm1-base/LICENSE). Its parts and their
+  origins are listed in fm1-base/LICENSING.md and fm1-base/CREDITS.md: fonts under the SIL OFL 1.1 (Terminus,
+  Barlow), the own Bluetooth stack's third-party parts under Apache-2.0 and BSD-2-Clause (fm1-base/LICENSES/), and
+  Apache-2.0 data (fm1-base/NOTICE). MPL-2.0 files may be combined with GPL code (MPL-2.0 section 3.3: none carries
+  the "Incompatible With Secondary Licenses" notice).
+- felucca-bsp (fm1-base/bsp/, fm1-base's submodule, pinned at fdd709fd0066b878b03c144776404d63811db13e),
+  https://github.com/hugelton/felucca-bsp, Mozilla Public License 2.0 (fm1-base/bsp/LICENSE, fm1-base/bsp/NOTICE).
+- app/app.h, app/app.c and app/fm1.toml started from fm1-base's template/ (MPL-2.0); the template's text that
+  remains in app/app.c (the say / text helpers) stays available under MPL-2.0 as well.
+
+Not linked, ever: JieLi's closed Bluetooth / WiFi libraries (the build uses fm1-base's own stack, ble_stack = "own")
+and fm1_open's libfm1_engine.a. The firmware build fetches three files of JieLi's AC79 SDK (Apache-2.0) for the
+package; they are not part of this repository.
+
+Code borrowed later from Felucca (GPL-3.0) or Felucca-Engines (MIT) is listed here with its origin and authors.
+
+- Felucca-Engines (MIT), https://github.com/hugelton/Felucca-Engines, Copyright (C) 2026 Leo Kuroshita
+  (@kurogedelic), Hugelton Instruments: its ANALOG engine is the prior art of app/src/engines/va.c (redone in float
+  for r10.groove's voice chain; no code copied). tools/bench.sh clones it into build/ and compiles ANALOG beside the
+  bench as the CPU reference (host only, never in the firmware or this repository).
+
+The KIT's newer drum families (2026-11-29; docs/DESIGN.md § Kit track):
+
+- ANALOG and MODAL (app/src/engines/kit_analog.c, app/src/engines/kit_modal.c): re-implemented, sound-alike, in
+  r10.groove's own float code from the plain-word fit notes and measured constants (mode ratios, line frequencies,
+  sweep depths and times) that the OP-XY-MNMD project publishes for its own drum voices (reference/README.md,
+  docs/VOICES.md, voices/, lib/), https://github.com/mmockett/OP-XY-MNMD at commit
+  9f9a59ff60f6ba9d33847ae02bc6f664843be323, by the OP-XY-MNMD contributors, MIT. No code, table, sample or ROM data
+  of that project is in r10.groove; its notes' figures are used under its licence:
+
+    MIT License
+
+    Copyright (c) 2026 OP-XY MNMD contributors
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+- FM DRUM (app/src/engines/kit_fm.c): a modified port of the drum voices of the LXR desktop firmware (Erica
+  Synths), https://github.com/erica-synths/lxr-desktop-app at commit 5de79e03baeaab386f084df0f6497f79756ac4f0,
+  Core/Src/Soundengine/DSPAudio/ (DrumVoice.c, Snare.c, HiHat.c, CymbalVoice.c, snapEg.c, SlopeEg2.c, Decay.c,
+  ResonantFilter.c, distortion.c), Copyright (C) 2012-2026 Erica Synths, GPL-3.0-only. Modified for r10.groove:
+  rewritten in float C99 for its voice contract (its sine table instead of the original's band-limited wavetables,
+  per-sample envelope ramps, coefficients from the voice's rate, r10.groove's state-variable filter), and its
+  sampled transients (transientTables.c) are neither used nor ported: the click is procedural. r10.groove is not
+  that firmware, does not come from, and is not approved by or affiliated with its authors. That project's
+  additional terms under GNU GPL version 3 section 7 (its NOTICE.md), which apply to that part:
+
+    1. Trademarks (section 7(e)). This licence does not grant any rights under trademark law in the names
+       "Erica Synths", "LXR" and "LXR-02" or in the associated logos. They may not be used for any product,
+       modified firmware, service or other activity, commercial or not, in a way that suggests that it comes from,
+       is approved by or is affiliated with Erica Synths, without prior written permission from Erica Synths.
+       Truthful statements of compatibility, such as "custom firmware for the Erica Synths LXR-02", are allowed.
+    2. Marking of modified versions (section 7(c)). Modified versions must be marked in reasonable ways as different
+       from the original version. At a minimum, the start-up screen of the device must show that the firmware is
+       modified (for example a different name or version text), and a modified version must not be presented as
+       official Erica Synths firmware.
+
+  r10.groove meets them: those names appear only in this notice, as credit, and r10.groove starts with its own name.
+
+EDIT's GEN generators (0.5.4; docs/DESIGN.md § Sequencer, GEN):
+
+- MAP (app/src/seq/gen_map.c, the drum map's 25 node tables; app/src/seq/gen.c map_at, the bilinear read and the
+  density threshold): ported from Mutable Instruments Grids, https://github.com/pichenettes/eurorack,
+  grids/resources.cc (node_0 .. node_24) and grids/pattern_generator.cc (ReadDrumMap, EvaluateDrums),
+  Copyright (C) 2012 Emilie Gillet, GPL-3.0-or-later, used here under GPL-3.0. The tables are copied as they are;
+  the read is redone for r10.groove's steps (16ths, a 32nd's hit half a step late, an exact mix at the nodes).
+- BREAK (app/src/seq/gen.c, BRK and drums): written new for r10.groove. Its idea of weighted hits by beat position
+  comes from the breakbeat generator in fm1-x0x (https://github.com/charlesvestal/fm1-x0x, firmware/src/dsp/breaks.c,
+  ported there from mestela's schwung-breakbeat, GPL-3.0-only); no code copied.
+- LOOP (app/src/seq/gen.c): written new for r10.groove after the shift-register applet of O_C-Phazerville
+  (https://github.com/djphazer/O_C-Phazerville, software/src/applets/ShiftReg.h, MIT) and the "deja vu" loop of
+  Mutable Instruments Marbles (pichenettes/eurorack marbles/random, MIT); no code copied.
+
+Chord follow and the conductor (0.5.5; docs/DESIGN.md § Chord follow and the conductor):
+
+- FOLLOW (app/src/seq/follow.c): fol_root is ported from Skiff's chord follow, https://github.com/illuminus5/skiff
+  at commit 392c1dfab4d8d2700e0d24f1ef61cc071d2529ab, firmware/src/follow.c (fol_root), GPL-3.0-only; the
+  transform (the nearest way to the leader's root, the nearest chord tone with a tie going down) follows that file's
+  fol_shift and fol_note, rewritten for r10.groove's steps (moved where a step's notes are queued, not per key).
+- COND, the conductor (app/src/seq/pattern.h pcond_t, app/src/seq/follow.c fol_cond): written new for r10.groove.
+  The idea of a per-pattern progression that following tracks play in comes from LOOM-8's conductor
+  (https://github.com/charlesvestal/fm1-loom, MPL-2.0); no code copied.
+
+The ACID engine (0.5.6; docs/DESIGN.md § Engines):
+
+- app/src/engines/acid.c: its ladder (the four coupled stages' update, the cutoff-to-coefficient fits and the
+  resonance's gain compensation, the 150 Hz high-pass in the feedback, the 44.486 Hz pre-filter high-pass), the
+  resonance's skew and the envelope-to-cutoff mapping (its scale and offset by the cutoff) are ported from
+  fm1-x0x's bass engine, https://github.com/charlesvestal/fm1-x0x at commit
+  6515e77d978c23414c80162558532f0b4312dd4f, firmware/src/dsp/bass303.c (run_control, ladder_samples, calc_envmod,
+  bass303_set, fixed_init), by the fm1-x0x contributors (portions Copyright (C) 2026 Kerem Kilic, Ellic Studio), GPL-3.0-only; rewritten for
+  r10.groove's voice contract (the voice's rate, no oversampling, a soft clip in the feedback, the chain's amp
+  envelope). That file is itself a port of Open303 (below). The oscillator, the accent's charge, the drive, the
+  ceiling and the slide's sequencing are r10.groove's own.
+- Open303, https://github.com/RobinSchmidt/Open303 at commit 313bf0d9ade7c1dcb6b3a74f5ea1780a29d70074
+  (Source/DSPCode/rosic_TeeBeeFilter.*, rosic_Open303.*): the reference for the filter, the accent and the slide's
+  behaviour (via the port above; no code copied directly), under the MIT licence:
+
+    The MIT License
+
+    Copyright (c) 2009 Robin Schmidt (www.rs-met.com)
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in
+    all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+    THE SOFTWARE.
+
+The KIT's CIRCUIT family (0.5.7; docs/DESIGN.md § Kit track):
+
+- app/src/engines/kit_circuit.c, the first kit's five models (PUNCH, BITE, SLAP, SWOOP, STICK): a modified port of
+  the circuit voices (kick, snare, toms, rim shot, hand clap: their circuit models, fitted constants and defaults) of
+  9W9, https://github.com/athousanddetails/schwung-9W9 at commit a9e030d9bad46e3e53aafce92c7104b8e7bba47f
+  (src/dsp/9w9_engine.c, 9w9_circuit.h, 9w9_tom909.h, 9w9_perc909.h, 9w9_pots.h), Copyright (C) 2026 A Thousand
+  Details, GPL-3.0 with additional terms; taken through fm1-x0x's C port of it for the FM-1,
+  https://github.com/charlesvestal/fm1-x0x at commit 37dbb026c7445a04f01b1c77e23fbdf8d362450e
+  (firmware/src/dsp/drum909.c, drum909_dsp.h), by the fm1-x0x contributors, GPL-3.0-only. The module's ride and
+  crash are neither used nor ported (its hats: below, 0.5.9). That module itself grew out of ER-99 by Matthew Cieplak
+  (GPL-3.0).
+- app/src/engines/kit_circuit.c, the second kit's two models (PUCK, SNIP): a modified port of the kick and snare
+  voices of 6W6, https://github.com/athousanddetails/schwung-6W6 at commit
+  15ae708998b719db094e84dd1b5971882a78b558 (src/dsp/sd606_bass_voice.h, sd606_engine.cpp, sd606_params.h: the soft
+  onset, the drive stage and the defaults), Copyright (C) 2026 A Thousand Details, GPL-3.0 with additional terms,
+  around the voices it vendors from 606-Inspired-Synth-Drums, https://github.com/analogcode/606-Inspired-Synth-Drums
+  (in 6W6 at src/vendor/606: BassDrum.hpp, Snare.hpp, SynthDrumCommon.hpp), under the MIT licence:
+
+    MIT License
+
+    Copyright (c) 2026 Matthew Fecher
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+  Modified for r10.groove (marked as changed, as the terms below ask): rewritten in float C99 for its voice
+  contract (every coefficient from the voice's rate; the envelopes and the closed forms as per-sample recursions;
+  the diode rounding as fitted polynomials and the saturators' tanh as a normalised cubic; each voice in the KIT's
+  104 bytes; eight knobs a model, some widened, a few added so every knob is heard; the levels guarded under full
+  scale). r10.groove is not those modules, does not come from, and is not presented as made or endorsed by
+  A Thousand Details. Their additional terms under GNU GPL version 3 section 7 (each repository's NOTICE), which
+  apply to these parts:
+
+    1. Attribution (section 7(b)). Keep this author attribution, unaltered:
+
+           9W9 by A Thousand Details - https://github.com/athousanddetails/schwung-9W9
+           6W6 by A Thousand Details - https://github.com/athousanddetails/schwung-6W6
+           8W8 by A Thousand Details - https://github.com/athousanddetails/schwung-8W8
+
+       It must appear in the source, in the documentation, and in the Appropriate Legal Notices of the work:
+       wherever the work, or the product that contains it, displays credits, an "about" screen, an author field or
+       legal notices. Do not remove the copyright notices in the source files.
+    2. Origin (section 7(c)). A modified version must be marked as changed, in the same places as the attribution,
+       and must not be presented as the original or as made or endorsed by A Thousand Details.
+
+  r10.groove meets them: the attribution lines stand in kit_circuit.c's header, in this notice and in
+  docs/DESIGN.md § Kit track, each beside the mark that the code was changed. 6W6's terms do not apply to the
+  606-Inspired-Synth-Drums material (MIT, above).
+- app/src/engines/kit_circuit.c, the second kit's tom (BONK): its vendored low-tom voice (Toms.hpp, the low-tom
+  spec), MIT as above; the spec's three quietest layers (a high noise band, a tail band, the main tone's 2nd and 3rd
+  harmonics, 24-40 dB under the rest) are left out to fit the voice.
+- app/src/engines/kit_circuit.c, the third kit's six models (BLOOM, SHOT, CROWD, DONK, PLUNK, PALM): a modified port
+  of the circuit voices (bass drum, snare, hand clap, cowbell and the tom / conga channel: the pulse shaper, the
+  bridged-T resonators, the rails, their constants) of 8W8, https://github.com/athousanddetails/schwung-8W8 at commit
+  1dbef27e13a6c63cb1fc078dd9b4d86172237c51 (src/dsp/w8_bd_circuit.h, w8_sd_circuit.h, w8_cp_circuit.h,
+  w8_mt_circuit.h, w8_tom_circuit.h, w8_params.h), Copyright (C) 2026 A Thousand Details, GPL-3.0 with additional
+  terms (the same as above, its attribution: "8W8 by A Thousand Details -
+  https://github.com/athousanddetails/schwung-8W8"), taken through fm1-x0x's C port of it
+  (firmware/src/dsp/drum808.c, drum808.h at the commit above, GPL-3.0-only). 8W8 credits the circuits' published
+  service notes and Werner, Abel and Smith's analysis of the bass drum (DAFx-14). Modified for r10.groove as the
+  others (the voice's rate, the KIT's noise, the rails' tanh as a Pade, the voices in 104 bytes, an output guard only
+  the knobs' far corners reach) and marked as changed in the same places.
+- (0.5.9) assets/hat/hh.wav, app/src/engines/kit_hat_smp.c (generated from it by tools/gen_hat_sample.py) and
+  kit_circuit.c's first-kit hats (SNICK, FIZZ): the hi-hat recording of ER-99 by Matthew Cieplak,
+  https://github.com/matthewcieplak/er-99, GPL-3.0, as 9W9 ships it unchanged (src/samples/hh.wav at the commit
+  above) and fm1-x0x after it (assets/909/hh.wav, the same file to the byte), stored as 8-bit mu-law the way
+  fm1-x0x's tools/gen_drum_samples.py stores it (its first 395 ms, the end faded), and played as 9W9's sampler plays its closed and open
+  hat (the same recording, an exponential envelope over DECAY: drum909.c d9_render_smp and the hats' trigger, at the
+  commit above). 9W9's additional terms (above) apply to it. Modified for r10.groove and marked as changed (TONE,
+  START, HOLD, the family's drive stage and output guard, a level made up from the recording's peaks;
+  assets/hat/README.txt).
+- (0.5.9) kit_circuit.c's third-kit hats (CHICK, SWISH): a modified port of 8W8's metal bank and hat circuit
+  (src/dsp/w8_mt_circuit.h at the commit above: the six Schmitt squares, their measured frequencies, duty, drift and
+  jitter, the differentiators, the diode-gated envelopes, the Sallen-Key walls, the flattening poles), taken through
+  fm1-x0x's C port of it (drum808.c d8_bank_t, bank_*, d8_hat_t, hat_init / hat_trigger / hat_choke / hat_tick,
+  drum808.h, at the commit above), and through r10.beat's port of that (r10makesbeats, GPL-3.0-only: the knob set
+  TUNE DECAY TONE HPF RES ATTACK / HOLD BODY DRIVE and the names). The bank's edge test and its square-by-square run
+  are after Optimist (https://github.com/w0ts/optimist, henri / hdavid, a fork of fm1-x0x, GPL-3.0-only), as fm1-x0x
+  credits it. 8W8's additional terms (above) apply. Modified for r10.groove (the voice's rate, the KIT's noise, the
+  drive stage as the family's cubic, a state block shared by the hits and lent at the note-on, the output guard) and
+  marked as changed in the same places.
+- Not ported (each skipped for not fitting, docs/DESIGN.md § Kit track): the second kit's hats and cymbal (6W6's
+  32-partial bank), the third kit's cymbal (8W8's metal bank under its three filter banks), the first kit's ride
+  and crash recordings. No code of theirs is in r10.groove.

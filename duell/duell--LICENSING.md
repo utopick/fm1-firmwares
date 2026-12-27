@@ -18,8 +18,8 @@ Every file in this tree that carries an `SPDX-License-Identifier: GPL-3.0-only` 
 
 - the firmware: `firmware/` (app, HAL, update loader)
 - the build script and tools: `build.sh`, `tools/`
-- the web pages (installer, editor, the browser emulator `web/emu/`) and their tests: `web/` (not the Fukiai and DotGothic16 fonts, nor the screen reader's copies in `web/emu/words.js` and `web/emu/reader/`, below)
-- the host tests: `tests/`
+- the web pages (installer, editor, the browser emulator `web/emu/`): `web/` (not the Fukiai and DotGothic16 fonts, nor the screen reader's copies in `web/emu/words.js` and `web/emu/reader/`, below)
+- the simulated FM-1 the browser emulator is built with: `tests/hostsim.c`
 
 Three source files are ports and keep the licence of their originals:
 `firmware/src/phys_dsp.c` (DaisySP, MIT), `firmware/src/phys_symp.c` (Rings, MIT) and
@@ -40,7 +40,6 @@ All by Hügelton Instruments (Leo Kuroshita), in this tree:
 | Felucca: firmware, tools, web pages, tests | GPL-3.0-only | `LICENSE` |
 | The PHASE engine's waveforms: a C port of the oscillator of CrispyZebra (<https://github.com/hugelton/CrispyZebra>) | GPL-3.0 | `firmware/src/eng_phase.c` |
 | The DRUM voices and kit | GPL-3.0-only | `firmware/src/drum_voice.c`, `firmware/src/eng_drum.c` |
-| The controls picture | GPL-3.0-only | `docs/controls.jpg` |
 | The Fukiai icon font (<https://github.com/hugelton/Fukiai>): the firmware's icons (rasterised at build time by `tools/gen_aa_icons.py`) and the web editor's | MIT | `web/fukiai.ttf`, `LICENSES/MIT-Fukiai.txt`, `web/FUKIAI-LICENSE.txt` |
 
 (DUELL 0.2.9: the SAMPLE, GRAIN and SLICE engines are removed, and with them all sample data: the CC0 instrument samples of Versilian
@@ -64,9 +63,14 @@ or in the firmware, so their rows are gone from the tables.)
 | Published ideas behind the WAVE user tables (DUELL 0.2.14), no code of anyone else: the fast Fourier transform of J. W. Cooley and J. W. Tukey, "An algorithm for the machine calculation of complex Fourier series", Math. Comp. 19 (1965), <https://doi.org/10.1090/S0025-5718-1965-0178586-1> (the converter's radix-2 FFT, written for this tree); the wavetable WAV file convention of Xfer Serum (single-cycle frames of 2048 samples one after the other, and the `clm ` chunk that names the frame size), also used by Vital and Surge, read by the converter (it only reads such files); the level in dB (a logarithmic amplitude byte) is textbook | none (ideas, formats) | `web/editor/wavetable.js`, `firmware/src/eng_wave.c` (user tables), `firmware/src/ui_menu.c` (ABOUT > CREDITS) |
 | One FM voice: aquanodemusic (Aquanode Soundscapes), CC0 1.0 Universal, <https://github.com/aquanodemusic/aquanode-soundscapes>: the bass voice behind the FM6 default sound FM BASS 2 (DUELL 0.2.17, default patch F9; a DX7 voice import, adapted: the name and the carriers' sustain). The other FM6 default patches are DUELL's or Felucca's own | CC0-1.0 | `tools/gen_fm6_patches.py` (`FM_BASS_2`) |
 | The FM-1 Screen Reader by Charles Vestal (<https://github.com/charlesvestal/fm1-reader>; the firmware side from <https://github.com/charlesvestal/fm1-base>): the screen reader protocol and its device code, copied unchanged (DUELL 1.4) | MPL-2.0 | `firmware/src/announce.c`, `tools/gen_words.py`, `LICENSES/MPL-2.0.txt` |
+| FM-1 Big Screen by Patrick F. Kellogg (<https://github.com/pfkellogg/fm1_open/blob/screen-out/BIG_SCREEN.md>; the build glue from <https://github.com/pfkellogg/fm1-big-screen-builds>): the screen, the panel's lights and the remote panel over USB SysEx, for the FM-1 Big Screen app. On the SMK-37 the screen only; `FM1BS_NO_PANEL` (one marked change in `fm1bs_mirror.c`) leaves the panel part out. The hooks in `lcd.c`, `usb.c`, `main.c`, `hal/fm1_input.h` and the build file are after his patch | MIT | `firmware/src/screen_mirror.c`, `firmware/src/screen_mirror.h`, `firmware/src/fm1bs_mirror.c`, `firmware/src/fm1bs_panel.c`, `LICENSES/MIT-fm1-big-screen.txt` |
+| PANEL OUT by PolarPatch (<https://github.com/PolarPatch/Arctic-scream-FM-1/blob/main/docs/PANEL_OUT.md>; the protocol is CC0): the buttons and keys held, the octave and each knob turned, reported to an app such as FM-1 Live. The FM-1 only; the file as published, the hooks in `felucca.c`, `panel.c` and `main.c` | MIT | `firmware/src/panel_out.c`, `LICENSES/MIT-panel-out.txt` |
+| USB HOST (DUELL 1.4) from felucca-bsp (<https://github.com/hugelton/felucca-bsp>, 2bd9dbe): the USB MIDI host by Kerem Kilic (Ellic Studio) and Adrien Tibi (Recursive Field Instruments), ported from Melodee (<https://github.com/keremimo/melodee>); its source revisions and MPL permission are in felucca-bsp's NOTICE. `usb_host.c` is copied with one marked change (the SMK-37's `SMK_POOL` on one buffer), `usb_host_desc.h` unchanged, `hal/fm1_usb_host.h` holds felucca-bsp's two host lines of `chip/fm1_usb.h` (Leo Kuroshita, host additions Adrien Tibi) unchanged. The hooks in `usb.c`, `main.c`, `seq.c` and `menu_items.c` are DUELL's | MPL-2.0 | `firmware/src/usb_host.c`, `firmware/src/usb_host_desc.h`, `firmware/hal/fm1_usb_host.h`, `LICENSES/MPL-2.0.txt` |
 | The FM-1 Screen Reader's page code by Charles Vestal (<https://github.com/charlesvestal/fm1-reader>): the browser emulator's screen reader, its words (`words.js`) and the loader of its voice (`tts.js`), copied unchanged (DUELL 1.4) | MIT | `web/emu/words.js`, `web/emu/reader/tts.js`, `LICENSES/MIT-fm1-reader.txt` |
 | eSpeak NG (<https://github.com/espeak-ng/espeak-ng>), English, compiled to WebAssembly by the FM-1 Screen Reader, with its speech worker: the browser emulator's "This page's voice" (DUELL 1.4), copied unchanged | GPL-3.0-or-later | `web/emu/reader/espeak/` (its `LICENSE`, `README.md` with the source commit, `tts_wrap.c`), `web/emu/reader/tts_worker.js` |
 | DotGothic16 font by The DotGothic16 Project Authors (<https://github.com/fontworks-fonts/DotGothic16>): the browser emulator's knob labels, served with its page (cut to printable ASCII; the font declares no Reserved Font Name) | SIL OFL 1.1 | `web/emu/fonts/DotGothic16-subset.woff`, `LICENSES/OFL-DotGothic16.txt` (also `web/emu/fonts/OFL.txt`) |
+| Melodee by Kerem Kilic (Ellic Studio) (<https://github.com/keremimo/melodee>, `hal/fm1_power.h`): the order and the values of M-VAVE's stock supply setup, set before the second core starts (DUELL 2026-12-04, found on L/RRY: some units misread the shared RAM with both cores on the boot loader's supply); written again, register facts only | GPL-3.0-only | `firmware/hal/fm1_sys.h` (fm1_supply_stock) |
+| Skiff by illuminus5 (<https://github.com/illuminus5/skiff>): how the way back to M-VAVE's V15 writes back V15's own sound area (its USR region) from the official package, so the official patches sound again (DUELL 1.5.2); and the 48 kHz USB recording filter's taps in 16 bits, as Skiff 2.0 has them (DUELL 1.5.4) | GPL-3.0 | `firmware/src/ota.c` (ota_usr_get, ota_usr_restore), `firmware/src/ota_hw.c`, `firmware/hal/fm1_flash.h`, `tools/gen_uac_fir.py`, `firmware/src/uac_fir.h`, `firmware/src/usb.c` (uac_tap) |
 | JieLi AC79 SDK by JieLi Technology: three of its files go into every `.fwsc` package (below); none are in this tree | Apache-2.0 | `LICENSES/Apache-2.0.txt` |
 
 On the device, HOME held > ABOUT opens the information screen; turning PRESETS scrolls on into
@@ -116,4 +120,3 @@ by those owners.
 ## Radio
 
 Felucca never enables the Bluetooth / Wi-Fi radio of the hardware.
-
