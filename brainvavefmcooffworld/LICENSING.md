@@ -1,0 +1,2 @@
+# Licensing
+Combined source MPL-2.0. OFFWORLD by swtdr34mz, BrainVave by SonicAirPollution, fm1-base by Charles Vestal, felucca-bsp by Leo Kuroshita/Hügelton Instruments and contributors. See LICENSE, UPSTREAM-CREDITS.md, app/CREDITS.md, base/CREDITS.md, base/LICENSING.md, base/LICENSES and file-level notices. AC79 SDK package resources Apache-2.0; fonts under their original licenses. No recordings, external samples, preset ROMs, or sound banks are distributed. Original OFFWORLD manual is in app/docs/MANUAL.md.
