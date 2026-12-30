@@ -1,0 +1,19 @@
+# Source and asset inventory
+
+Copyright © 2026 krachmaninoff. RAMBLE's original source files, including the author's work from the earlier prototype, are subject to the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this software, you can obtain one at https://mozilla.org/MPL/2.0/. Third-party materials retain their own terms.
+
+The rule-based voice, initial dictionary, synthesis tests, and parts of the device build and package verification tools derive from an earlier prototype by the project owner. The expanded word list and context cues were curated for RAMBLE. The startup envelope and onset times come from the offline DEADPAN voice; `tests/signature.c` checks them against fresh synthesis. The percussion, speech and instruments are synthesized in code. The Hub image is a native VOICE preview captured with the shared renderer. Its display text is not a factory preset. No sample bank, recorded voice, network content or user save is a firmware build input.
+
+The device uses [fm1-base](https://github.com/charlesvestal/fm1-base/tree/866a9008dd8782e75dfed58e2577154357c6cc44) by Charles Vestal and contributors and [felucca-bsp](https://github.com/hugelton/felucca-bsp/tree/c29b16931fa017a0ec4ede14c96d4176b1fa294f) by Hügelton Instruments and contributors. See `tools/deps.py` for pinned sources and `tools/device.py` for reproducible changes to the loader identity, flash allowlist and fault display. The platform and its own radio stack are used under MPL-2.0 where offered. RAMBLE Session does not use Ableton Link.
+
+Distribute the [MPL](LICENSE), [third-party notices and license texts](LICENSES/) alongside the binary. These include the platform and BSP notices, Apache-2.0 for the radio tables and [JieLi AC79 SDK](https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK/tree/d179b4484759423312073f5fbb232501aa491047) packaging files (`uboot.boot`, `cfg_tool.bin`, `eq_cfg_hw.bin`), BSD-2-Clause for micro-ecc and the SIL Open Font License for the included typefaces, including the platform's Terminus fallback font.
+
+Build and review tools include Zig, Python, Pillow, NumPy, Playwright, Node, FFmpeg and [pi32v2-llvm](https://github.com/jvitkauskas/pi32v2-llvm). Offline checks use [M-Flasher](https://github.com/jvitkauskas/m-flasher) and [fm1-emu](https://github.com/joakimeriksson/fm1-emu).
+
+The interface uses IBM Plex Mono Medium, copyright 2017 IBM Corp. (Reserved Font Name: Plex), and Barlow Semi Condensed Medium, copyright 2017 The Barlow Project Authors, under the SIL Open Font License 1.1. `tools/typeface.py` verifies the original faces and license texts against pinned Google Fonts inputs. Both browser players include these licenses. The custom boot mark and signal geometry are generated in this project. The platform fault screen background is changed to black by a build-time overlay.
+
+Interaction research includes Radio To Drone by Matias Brunacci. No external firmware artwork or demo sounds are included.
+
+The one-shot fill gesture, stable host scan and grouped four-knob key entry draw on the owner's TĀLA drum instrument. The drum scores, kit coefficients, synth contours and starter arrangements were written for RAMBLE. The player embeds generated project data from `tests/catalog.c`. All drum and synth audio is computed locally, including the breakbeat parts.
+
+The gallery, README strips, printable references, release stills, trailers and feature tour use the native test performances. Afterimage is an original score in `tests/afterimage.c`, rendered by RAMBLE's speech, drum, synth and effects engines. The videos use these performances with fades, level changes and loudness processing. The host and client parts in the Session simulation are rendered independently. No external soundtrack, player project or personal recording is used.
