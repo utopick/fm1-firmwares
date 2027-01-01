@@ -1,0 +1,7 @@
+Fm1-D50, by DspFreaks
+
+This program is a modified version of fm1-d50 (https://github.com/mwedmark/fm1-d50), commit d282307, GPL-3.0.
+DspFreaks has modified it since December 2026. RESEARCH.md and docs/D50-FIRMWARE.md come from that project.
+
+The licence, GPL-3.0, is in LICENSE. The licence file that fm1-d50 came with, M-VAVE's FM1 APP license (GPL-3.0 with a linking
+permission), is kept whole in third_party/fm1-app/LICENSE.md. Each file keeps its own copyright and licence notice.
