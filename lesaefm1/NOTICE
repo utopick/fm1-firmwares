@@ -1,0 +1,32 @@
+LESAEFM1
+An open-source West Coast synthesis firmware.
+
+LESAEFM1 is an independent project. It is not affiliated with, endorsed by or sponsored by M-VAVE, Buchla
+Electronic Musical Instruments, or any other manufacturer. "West Coast synthesis" names a family of synthesis
+techniques; "Buchla" and "Music Easel" are trademarks of their respective owners and are used in this project's
+technical documentation only to describe historical design references. "M-VAVE" and "FM1" are trademarks of their
+respective owners and are used only to identify the hardware this firmware runs on.
+
+This project's own code (app/, core/, tools/, the test scripts) is licensed under the Mozilla Public License 2.0
+(LICENSE). Each source file says so in its SPDX header.
+Project maintainer and author of the project's own contributions: LESAEFM1 Developer.
+
+app/app.c and app/app.h started as fm1-base's template (Copyright (C) 2026 Charles Vestal, MPL-2.0); their copyright
+lines are kept.
+
+Third-party parts, each under its own licence (THIRD_PARTY.md lists every one, where it is and whether it is in the
+distributed binary):
+
+- fm1-base (https://github.com/charlesvestal/fm1-base, commit c191340), MPL-2.0, Copyright (C) 2026 the fm1-base
+  contributors; its LICENSING.md, NOTICE and CREDITS.md list the origin and licence of each of its parts.
+- felucca-bsp (https://github.com/hugelton/felucca-bsp, commit 34a15b9, fm1-base's bsp/ submodule), MPL-2.0,
+  Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments, and the contributors its NOTICE names.
+- TeX Gyre Heros 2.004, (c) the GUST e-foundry, based on URW Nimbus Sans L (c) URW++ Design and Development Inc.,
+  GUST Font License (an instance of the LPPL 1.3c): fonts/tex-gyre-heros/. The firmware's "LESAE Sans" bitmap tables
+  (app/easel_font.h) are a Derived Work of it: fonts/NOTICE.md.
+- Barlow Semi Condensed, Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow), SIL Open Font
+  License 1.1 (LICENSES/OFL-1.1-Barlow.txt): fm1-base's interface faces, rasterised into the firmware by its build.
+- A firmware package (.fwsc) also carries three files of the JieLi AC79 SDK (uboot.boot, cfg_tool.bin,
+  eq_cfg_hw.bin), Copyright (c) Zhuhai Jieli Technology Co., Ltd., which fm1-base documents as Apache-2.0
+  (LICENSES/Apache-2.0.txt). They are read from the builder's SDK checkout at build time and are not in this
+  repository.
